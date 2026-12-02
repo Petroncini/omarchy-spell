@@ -23,6 +23,22 @@ o.bind("SUPER + CTRL + G", "Spell", { panel = "caiop.spell" })
 
 or run `omarchy-shell shell toggle caiop.spell` from anything else.
 
+## Remove
+
+```bash
+omarchy plugin remove caiop.spell
+```
+
+and delete the `o.bind(...)` line you added to `~/.config/hypr/bindings.lua`. Spell writes no files and changes no configuration of its own.
+
+## Dependencies
+
+- Omarchy's Quickshell shell (`omarchy-shell`) on Hyprland
+- `wl-clipboard` (`wl-copy`) and `hyprctl`, both part of Omarchy
+- At least one supported agent CLI, signed in: `claude`, `codex` or `pi` (see below)
+
+Pasting uses Omarchy's universal paste shortcut through the clipboard, as the emoji picker does. The command is copied as sensitive, so clipboard history skips it, and the copy is dropped right after pasting.
+
 ## Agents
 
 Spell uses the agent set with `omarchy default agent`, in headless mode with every tool turned off: it can only answer with text.
