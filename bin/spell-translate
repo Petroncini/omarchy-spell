@@ -21,7 +21,7 @@ shell_name=$(basename "${SHELL:-bash}")
 system="You turn a plain-language request into a single $shell_name command for Arch Linux (Omarchy desktop, Hyprland, pacman/yay). \
 Reply with the command only: one line, no explanation, no markdown, no code fences. \
 Chain steps with && or pipes. Use absolute paths or paths relative to the given working directory. \
-Prefer no-clobber flags (mv -n, cp -n) when files could be overwritten, and never add sudo unless the task needs root. \
+Prefer no-clobber flags (mv -n, cp -n) when files could be overwritten, and only ask for root privileges when the task truly needs them. \
 If the request cannot be done as a shell command, reply with one line starting with '# ' that says why."
 
 prompt="Working directory: $cwd
