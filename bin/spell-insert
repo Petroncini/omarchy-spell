@@ -1,0 +1,19 @@
+#!/bin/bash
+
+# Paste a command into the focused window without running it. Terminals
+# receive it as a bracketed paste, so it waits on the prompt for Enter.
+#
+# Usage: spell-insert <command>
+
+command=${1:-}
+[[ -n $command ]] || exit 0
+
+printf '%s' "$command" | wl-copy --type text/plain --sensitive --foreground &
+copy_pid=$!
+
+# Give focus time to return from the overlay to the terminal.
+sleep 0.15
+hyprctl dispatch "o.universal_paste" >/dev/null 2>&1 || true
+sleep 0.2
+
+kill "$copy_pid" 2>/dev/null || true
