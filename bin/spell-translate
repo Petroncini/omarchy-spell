@@ -1,0 +1,91 @@
+#!/bin/bash
+
+# Turn a plain-language request into one shell command, using the default
+# Omarchy coding agent in headless mode with every tool turned off.
+#
+# Usage: spell-translate <cwd> <request>
+# Prints the command on stdout. Exits non-zero with a reason on stderr.
+
+set -uo pipefail
+
+cwd=${1:-$HOME}
+request=${2:-}
+
+if [[ -z ${request//[[:space:]]/} ]]; then
+  echo "Nothing to translate" >&2
+  exit 2
+fi
+
+shell_name=$(basename "${SHELL:-bash}")
+
+system="You turn a plain-language request into a single $shell_name command for Arch Linux (Omarchy desktop, Hyprland, pacman/yay). \
+Reply with the command only: one line, no explanation, no markdown, no code fences. \
+Chain steps with && or pipes. Use absolute paths or paths relative to the given working directory. \
+Prefer no-clobber flags (mv -n, cp -n) when files could be overwritten, and never add sudo unless the task needs root. \
+If the request cannot be done as a shell command, reply with one line starting with '# ' that says why."
+
+prompt="Working directory: $cwd
+Home: $HOME
+Request: $request"
+
+# The user's default agent when Spell knows how to run it headless, else the
+# first supported one installed.
+supported=(claude codex pi)
+agent=$(omarchy-default-agent 2>/dev/null || true)
+if [[ ! " ${supported[*]} " =~ " $agent " ]] || ! command -v "$agent" >/dev/null; then
+  agent=""
+  for candidate in "${supported[@]}"; do
+    if command -v "$candidate" >/dev/null; then
+      agent=$candidate
+      break
+    fi
+  done
+fi
+
+if [[ -z $agent ]]; then
+  echo "No supported agent found (claude, codex or pi)" >&2
+  exit 3
+fi
+
+# Run away from any project so the agent loads no project instructions.
+cd "$HOME" || exit 1
+
+err=$(mktemp)
+trap 'rm -f "$err" "${last:-}"' EXIT
+
+case $agent in
+claude)
+  out=$(timeout 60 claude -p --model "${SPELL_CLAUDE_MODEL:-haiku}" --tools "" \
+    --strict-mcp-config --setting-sources "" --no-session-persistence \
+    --system-prompt "$system" "$prompt" 2>"$err")
+  status=$?
+  ;;
+codex)
+  last=$(mktemp)
+  timeout 90 codex exec --skip-git-repo-check --ephemeral -s read-only \
+    -o "$last" "$system
+
+$prompt" >/dev/null 2>"$err"
+  status=$?
+  out=$(cat "$last" 2>/dev/null)
+  ;;
+pi)
+  out=$(timeout 60 pi -p --no-tools --no-session --system-prompt "$system" "$prompt" 2>"$err")
+  status=$?
+  ;;
+esac
+
+if ((status != 0)) || [[ -z ${out//[[:space:]]/} ]]; then
+  reason=$(grep -v '^[[:space:]]*$' "$err" | tail -n 1)
+  ((status == 124)) && reason="$agent took too long"
+  echo "${reason:-$agent returned nothing}" >&2
+  exit 4
+fi
+
+# Drop code fences and prompt markers; join any extra lines into one command.
+command=$(printf '%s\n' "$out" |
+  sed -E '/^[[:space:]]*```/d; s/^[[:space:]]*\$[[:space:]]+//; s/[[:space:]]+$//' |
+  grep -v '^[[:space:]]*$' |
+  awk 'NR > 1 { printf " && " } { printf "%s", $0 }')
+
+printf '%s\n' "$command"
