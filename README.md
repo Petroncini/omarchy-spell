@@ -18,7 +18,7 @@ omarchy plugin add https://github.com/<you>/spell --enable
 Then bind a key in `~/.config/hypr/bindings.lua`:
 
 ```lua
-o.bind("SUPER + SHIFT + RETURN", "Spell", { panel = "caiop.spell" })
+o.bind("SUPER + CTRL + G", "Spell", { panel = "caiop.spell" })
 ```
 
 or run `omarchy-shell shell toggle caiop.spell` from anything else.
