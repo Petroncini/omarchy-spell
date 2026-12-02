@@ -1,0 +1,9 @@
+{
+  "placeholder": "Descreva o que você quer fazer…",
+  "thinking": "Escrevendo o comando…",
+  "in": "em %1",
+  "hint.request": "Enter  escrever comando   ·   Esc  fechar",
+  "hint.result": "Enter  colar no terminal   ·   Esc  editar pedido",
+  "hint.error": "Enter  tentar de novo   ·   Esc  editar pedido",
+  "error": "Não foi possível escrever um comando: %1"
+}

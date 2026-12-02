@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "caiop.spell",
+  "name": "Spell",
+  "version": "0.1.0",
+  "author": "caiop",
+  "license": "MIT",
+  "description": "Say what you want in plain language and your default AI agent writes the shell command, pasted onto the focused terminal's prompt without running it. Summon with: omarchy-shell shell toggle caiop.spell",
+  "kinds": [
+    "overlay"
+  ],
+  "entryPoints": {
+    "overlay": "Spell.qml"
+  }
+}
