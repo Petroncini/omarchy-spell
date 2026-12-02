@@ -12,7 +12,7 @@ Spell reads the focused terminal's working directory and your `$SHELL`, so relat
 ## Install
 
 ```bash
-omarchy plugin add https://github.com/<you>/spell --enable
+omarchy plugin add https://github.com/Petroncini/omarchy-spell --enable
 ```
 
 Then bind a key in `~/.config/hypr/bindings.lua`:
